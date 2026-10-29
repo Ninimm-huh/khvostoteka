@@ -1,0 +1,17 @@
+services:
+  db:
+    # имя сервиса, им будем обращаться к контейнеру
+    image: postgres:16 # официальный образ PostgreSQL 16
+    restart: unless-stopped # перезапускать после перезагрузки ПК
+    environment:
+      # логин, пароль и имя БД берутся из .env
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432" # порт ПК : порт контейнера, по нему подключается Prisma
+    volumes:
+      - pgdata:/var/lib/postgresql/data # данные хранятся в volume и не пропадают при перезапуске
+
+volumes:
+  pgdata: # именованный volume, Docker хранит его сам
