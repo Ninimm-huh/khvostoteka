@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5432:5432" # порт ПК : порт контейнера, по нему подключается Prisma
+      - "5432:5432" # порт ПК : порт контейнера
     volumes:
       - pgdata:/var/lib/postgresql/data # данные хранятся в volume и не пропадают при перезапуске
 
