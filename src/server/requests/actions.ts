@@ -1,11 +1,13 @@
 "use server";
 
-import { and, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, eq, exists, gte, isNull, sql } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { isValidAnimalId } from "../animals/id";
+import { requireStaff } from "../auth/guard";
 import { db } from "../db";
 import { adoptionRequests, animals } from "../db/schema";
 import type { ActionResult } from "../types";
-import { requestInputSchema } from "./schemas";
+import { requestInputSchema, requestStatusUpdateSchema } from "./schemas";
 
 export async function createAdoptionRequest(
   animalId: number,
@@ -60,4 +62,42 @@ export async function createAdoptionRequest(
   } catch {
     return { ok: false, errors: { form: "Не удалось отправить заявку. Попробуйте ещё раз" } };
   }
+}
+
+export async function setRequestStatus(
+  requestId: number,
+  status: string,
+): Promise<ActionResult<null>> {
+  const staff = await requireStaff().catch(() => null);
+  if (!staff) {
+    return { ok: false, errors: { form: "Войдите как сотрудник приюта" } };
+  }
+
+  const result = requestStatusUpdateSchema.safeParse({ requestId, status });
+  if (!result.success) {
+    const errors: Record<string, string> = {};
+    for (const issue of result.error.issues) {
+      errors[String(issue.path[0])] ??= issue.message;
+    }
+    return { ok: false, errors };
+  }
+
+  try {
+    const animalInShelter = db.select({ id: animals.id }).from(animals).where(and(
+      eq(animals.id, adoptionRequests.animalId),
+      eq(animals.shelterId, staff.shelterId),
+    ));
+    const [updated] = await db.update(adoptionRequests)
+      .set({ status: result.data.status })
+      .where(and(eq(adoptionRequests.id, result.data.requestId), exists(animalInShelter)))
+      .returning({ id: adoptionRequests.id });
+    if (!updated) {
+      return { ok: false, errors: { form: "Заявка не найдена в вашем приюте" } };
+    }
+  } catch {
+    return { ok: false, errors: { form: "Не удалось изменить статус. Попробуйте ещё раз" } };
+  }
+
+  revalidatePath("/admin", "layout");
+  return { ok: true, data: null };
 }

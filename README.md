@@ -20,6 +20,22 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Первый администратор
+
+Убедись, что в локальном `.env` заданы `DATABASE_URL`, `BETTER_AUTH_URL` и `BETTER_AUTH_SECRET`. Выполни `pnpm db:migrate` и убедись, что в базе есть приют.
+
+В PowerShell введи пароль (не менее 8 символов) по запросу и запусти команду со своим email и именем:
+
+```powershell
+$password = Read-Host -AsSecureString "Пароль администратора"
+$env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $password).Password
+try {
+  pnpm create-admin admin@example.com "Имя администратора"
+} finally {
+  Remove-Item Env:ADMIN_PASSWORD
+}
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { requestStatusEnum } from "../db/schema";
 
 const nameError = "Введите имя длиной от 2 до 50 символов";
 const phoneError = "Введите российский номер из 11 цифр, начиная с +7 или 8";
@@ -16,4 +17,11 @@ export const requestInputSchema = z.object({
   comment: z.string(commentError).trim().max(1000, commentError)
     .refine(hasNoNullCharacter, invalidCharacterError).optional(),
   consent: z.literal(true, "Подтвердите согласие на обработку данных"),
+});
+
+export const requestStatusSchema = z.enum(requestStatusEnum.enumValues, "Выберите статус заявки");
+
+export const requestStatusUpdateSchema = z.object({
+  requestId: z.int32("Некорректный номер заявки").positive("Некорректный номер заявки"),
+  status: requestStatusSchema,
 });
