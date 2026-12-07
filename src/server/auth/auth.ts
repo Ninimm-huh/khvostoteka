@@ -4,7 +4,7 @@ import { admin } from "better-auth/plugins";
 import { db } from "../db";
 
 export const auth = betterAuth({
-  database: drizzleAdapter(db, { provider: "pg" }),
+  database: drizzleAdapter(db, { provider: "pg", transaction: true }),
   emailAndPassword: {
     enabled: true,
     disableSignUp: true,

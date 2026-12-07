@@ -8,6 +8,7 @@ import { db } from "../db";
 import { animals, photoFileDeletions, photos } from "../db/schema";
 import { purgeQueuedPhotos } from "../photos/cleanup";
 import type { ActionResult } from "../types";
+import { fieldErrors } from "../validation/field-errors";
 import { lockShelterAnimal } from "./access";
 import { isValidAnimalId } from "./id";
 import { revalidateAnimal } from "./revalidate";
@@ -22,14 +23,6 @@ const signInRequired = { ok: false, errors: { form: "Войдите как со�
 const animalNotFound = { ok: false, errors: { form: "Питомец не найден в вашем приюте" } } as const;
 const saveFailed = { ok: false, errors: { form: "Не удалось сохранить питомца. Попробуйте ещё раз" } } as const;
 const creationKeySchema = z.uuid("Обновите форму и попробуйте ещё раз");
-
-function fieldErrors(error: z.ZodError) {
-  const errors: Record<string, string> = {};
-  for (const issue of error.issues) {
-    errors[issue.path.join(".") || "form"] ??= issue.message;
-  }
-  return errors;
-}
 
 export async function createAnimal(
   input: AnimalInput,
