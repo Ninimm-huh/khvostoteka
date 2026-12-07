@@ -48,11 +48,8 @@ export function buildAnimalWhere(filters: AnimalFilters, today = new Date()) {
   if (filters.sex) conditions.push(eq(animals.sex, filters.sex));
   if (filters.size?.length) conditions.push(inArray(animals.size, filters.size));
 
-  const name = nameSchema.safeParse(filters.name);
-  if (name.success) {
-    const literal = name.data.replace(/[\\%_]/g, "\\$&");
-    conditions.push(ilike(animals.name, `%${literal}%`));
-  }
+  const name = buildAnimalNameWhere(filters.name);
+  if (name) conditions.push(name);
 
   if (filters.ageGroups?.length) {
     const { one, three, seven } = getAgeCutoffs(today);
@@ -66,4 +63,11 @@ export function buildAnimalWhere(filters: AnimalFilters, today = new Date()) {
     return and(...conditions, or(...filters.ageGroups.map((group) => ranges[group])));
   }
   return and(...conditions);
+}
+
+export function buildAnimalNameWhere(raw: unknown) {
+  const name = nameSchema.safeParse(raw);
+  if (!name.success) return undefined;
+  const literal = name.data.replace(/[\\%_]/g, "\\$&");
+  return ilike(animals.name, `%${literal}%`);
 }

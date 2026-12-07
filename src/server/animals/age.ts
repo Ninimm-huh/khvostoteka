@@ -1,14 +1,20 @@
 import type { AgeGroup } from "../types";
 
+export function ageToBirthDate(years: number, months: number, today = new Date()) {
+  const targetMonth = new Date(today.getFullYear() - years, today.getMonth() - months, 1);
+  const year = targetMonth.getFullYear();
+  const month = targetMonth.getMonth();
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  const day = Math.min(today.getDate(), lastDay);
+  return [year, month + 1, day].map((n) => String(n).padStart(2, "0")).join("-");
+}
+
 export function getAgeCutoffs(today: Date) {
-  function yearsAgo(years: number) {
-    const year = today.getFullYear() - years;
-    const month = today.getMonth();
-    const lastDay = new Date(year, month + 1, 0).getDate();
-    const day = Math.min(today.getDate(), lastDay);
-    return [year, month + 1, day].map((n) => String(n).padStart(2, "0")).join("-");
-  }
-  return { one: yearsAgo(1), three: yearsAgo(3), seven: yearsAgo(7) };
+  return {
+    one: ageToBirthDate(1, 0, today),
+    three: ageToBirthDate(3, 0, today),
+    seven: ageToBirthDate(7, 0, today),
+  };
 }
 
 export function getAgeGroup(birthDate: string, today = new Date()): AgeGroup {

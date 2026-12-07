@@ -1,3 +1,5 @@
+export type { AnimalEditInput, AnimalInput } from "./animals/schemas";
+
 export type ActionResult<T> =
   | { ok: true; data: T }
   | { ok: false; errors: Record<string, string> };
