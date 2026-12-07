@@ -4,6 +4,7 @@
 *.tsbuildinfo
 node_modules
 docs
+FRONT END CHECK
 uploads
 backups
 .agents

@@ -38,7 +38,7 @@ export async function createAdoptionRequest(
 
   const { name, phone, comment } = result.data;
   try {
-    return await db.transaction(async (tx) => {
+    const response = await db.transaction(async (tx) => {
       // Serialize submissions and status changes for this animal until commit.
       const [animal] = await tx.select({ status: animals.status }).from(animals)
         .where(eq(animals.id, animalId)).for("update");
@@ -59,6 +59,8 @@ export async function createAdoptionRequest(
       }
       return success;
     });
+    if (response.ok) revalidatePath("/admin", "layout");
+    return response;
   } catch {
     return { ok: false, errors: { form: "Не удалось отправить заявку. Попробуйте ещё раз" } };
   }

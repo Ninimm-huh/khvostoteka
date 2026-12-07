@@ -24,7 +24,11 @@ export async function getAdoptionRequests(status?: string) {
       eq(animals.shelterId, shelterId),
       filter.success ? eq(adoptionRequests.status, filter.data) : undefined,
     ))
-    .orderBy(desc(adoptionRequests.createdAt), desc(adoptionRequests.id));
+    .orderBy(
+      desc(eq(adoptionRequests.status, "new")),
+      desc(adoptionRequests.createdAt),
+      desc(adoptionRequests.id),
+    );
 }
 
 export async function getNewRequestsCount() {

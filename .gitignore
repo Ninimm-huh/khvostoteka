@@ -22,6 +22,7 @@
 
 # misc
 /docs/
+/FRONT END CHECK/
 /uploads/
 /backups/
 .DS_Store
