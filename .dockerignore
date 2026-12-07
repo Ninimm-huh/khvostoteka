@@ -1,0 +1,11 @@
+.git
+.env*
+.next
+*.tsbuildinfo
+node_modules
+docs
+uploads
+backups
+.agents
+.codex
+.aws

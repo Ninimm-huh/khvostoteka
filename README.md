@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Хвостотека
 
-## Getting Started
+Каталог питомцев приюта и кабинет сотрудников. Для разработки нужны Node.js 24 LTS, pnpm и Docker.
 
-First, run the development server:
+## Демо через Docker
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Скопируй `.env.example` в `.env`. Заполни `POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`, `DEMO_ADMIN_PASSWORD` и `DEMO_STAFF_PASSWORD`. Запусти сборку и демо:
+
+```powershell
+docker compose up --build -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Сайт открывается на [localhost:3000](http://localhost:3000). Compose дождётся готовности PostgreSQL, применит миграции и наполнит базу перед запуском Next.js. После первой сборки для повторного запуска достаточно `docker compose up -d`. Фотографии и PostgreSQL хранятся в отдельных томах.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Если меняешь порт сайта через `APP_PORT`, укажи тот же порт в `BETTER_AUTH_URL`. В контейнере используются параметры `POSTGRES_*` из `.env`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Разработка на компьютере
 
-## Learn More
+Скопируй `.env.example` в `.env`. Укажи пароль PostgreSQL и соответствующий ему `DATABASE_URL`, сгенерируй `BETTER_AUTH_SECRET` по примеру в файле. Для заполнения базы также задай `DEMO_ADMIN_PASSWORD` и `DEMO_STAFF_PASSWORD`.
 
-To learn more about Next.js, take a look at the following resources:
+```powershell
+pnpm install
+docker compose up -d db
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Сайт открывается на [localhost:3000](http://localhost:3000). Команда `pnpm db:seed` добавляет 22 демонстрационные анкеты, фотографии и три заявки, а также аккаунты `admin@example.test` и `staff@example.test`. Существующие записи и пароли сохраняются при повторном запуске. Фото берутся из папки `seed-photos`. [Источники снимков](seed-photos/README.md)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`pnpm test` запускает тесты Vitest. Интеграционный тест применяет миграции к временному PostgreSQL и проверяет повторное наполнение, вход и каталог.
 
-## Deploy on Vercel
+## Первый администратор
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Убедись, что в локальном `.env` заданы `DATABASE_URL`, `BETTER_AUTH_URL` и `BETTER_AUTH_SECRET`. Выполни `pnpm db:migrate` и убедись, что в базе есть приют.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+В PowerShell введи пароль (не менее 8 символов) по запросу и запусти команду со своим email и именем:
+
+```powershell
+$password = Read-Host -AsSecureString "Пароль администратора"
+$env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $password).Password
+try {
+  pnpm create-admin admin@example.com "Имя администратора"
+} finally {
+  Remove-Item Env:ADMIN_PASSWORD
+}
+```
+
+## Фотографии питомцев
+
+Сервер хранит файлы в `UPLOAD_DIR` (по умолчанию `./uploads`). Для загрузки передавай файлы в `FormData` под повторяющимся ключом `photos`. Адрес файла имеет вид `/uploads/<имя>`. Для предпросмотра скрытой карточки используй прямой запрос из браузера, например `next/image` с `unoptimized`, чтобы сервер получил cookie сотрудника.
+
+Если файл был недоступен при удалении, запись о нём остаётся в очереди. После восстановления доступа к папке её можно обработать командой `pnpm photos:cleanup`.
+
+## Резервная копия базы
+
+В PowerShell из папки проекта выполни команды для сохранения копии и проверки восстановления. Скрипт восстанавливает копию в новую базу с указанным именем.
+
+```powershell
+.\scripts\database-backup.ps1 -DumpPath .\backups\khvostoteka.dump
+.\scripts\database-backup.ps1 -DumpPath .\backups\khvostoteka.dump -RestoreTo khvostoteka_restore
+```
+
+Фотографии находятся в томе `uploads`. Для переноса на другой компьютер сохрани их отдельно, например командой `docker compose cp app:/app/uploads/. ./backups/uploads`. Для полной копии останови запись в базу и загрузку файлов на время копирования.

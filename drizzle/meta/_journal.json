@@ -8,6 +8,27 @@
       "when": 1794950631596,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796498495458,
+      "tag": "0001_staff_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796664568001,
+      "tag": "0002_animal_creation_key",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796672131474,
+      "tag": "0003_photo_file_deletion",
+      "breakpoints": true
     }
   ]
 }

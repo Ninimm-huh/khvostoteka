@@ -8,6 +8,8 @@ import {
   boolean,
   timestamp,
   index,
+  uniqueIndex,
+  uuid,
 } from "drizzle-orm/pg-core";
 
 export const speciesEnum = pgEnum("species", ["cat", "dog", "other"]);
@@ -58,6 +60,7 @@ export const animals = pgTable(
     birthDateExact: boolean().notNull(),
     size: sizeEnum().notNull(),
     status: animalStatusEnum().default("hidden").notNull(),
+    creationKey: uuid(),
     breed: text(),
     color: text(),
     description: text(),
@@ -77,6 +80,7 @@ export const animals = pgTable(
   (t) => [
     index("animal_status_species_idx").on(t.status, t.species),
     index("animal_shelter_id_updated_at_idx").on(t.shelterId, t.updatedAt),
+    uniqueIndex("animal_shelter_creation_key_uidx").on(t.shelterId, t.creationKey),
   ],
 );
 
@@ -116,6 +120,10 @@ export const adoptionRequests = pgTable(
     index("adoption_request_animal_id_idx").on(t.animalId),
   ],
 );
+
+export const photoFileDeletions = pgTable("photo_file_deletion", {
+  fileName: text().primaryKey(),
+});
 
 export const shelterRelations = relations(shelters, ({ many }) => ({
   animals: many(animals),

@@ -1,3 +1,9 @@
+export type { AnimalEditInput, AnimalInput } from "./animals/schemas";
+
+export type ActionResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; errors: Record<string, string> };
+
 export type AnimalCard = {
   id: number;
   coverUrl: string | null;
@@ -50,7 +56,7 @@ export type AnimalDetails = {
   photoUrls: string[];
 };
 
-type Shelter = {
+export type Shelter = {
   id: number;
   name: string;
   address: string;
