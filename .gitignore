@@ -23,6 +23,7 @@
 # misc
 /docs/
 /uploads/
+/backups/
 .DS_Store
 *.pem
 

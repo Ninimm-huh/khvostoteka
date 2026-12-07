@@ -2,7 +2,19 @@
 
 Каталог питомцев приюта и кабинет сотрудников. Для разработки нужны Node.js 24 LTS, pnpm и Docker.
 
-## Локальный запуск
+## Демо через Docker
+
+Скопируй `.env.example` в `.env`. Заполни `POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`, `DEMO_ADMIN_PASSWORD` и `DEMO_STAFF_PASSWORD`. Запусти сборку и демо:
+
+```powershell
+docker compose up --build -d
+```
+
+Сайт открывается на [localhost:3000](http://localhost:3000). Compose дождётся готовности PostgreSQL, применит миграции и наполнит базу перед запуском Next.js. После первой сборки для повторного запуска достаточно `docker compose up -d`. Фотографии и PostgreSQL хранятся в отдельных томах.
+
+Если меняешь порт сайта через `APP_PORT`, укажи тот же порт в `BETTER_AUTH_URL`. В контейнере используются параметры `POSTGRES_*` из `.env`.
+
+## Разработка на компьютере
 
 Скопируй `.env.example` в `.env`. Укажи пароль PostgreSQL и соответствующий ему `DATABASE_URL`, сгенерируй `BETTER_AUTH_SECRET` по примеру в файле. Для заполнения базы также задай `DEMO_ADMIN_PASSWORD` и `DEMO_STAFF_PASSWORD`.
 
@@ -39,3 +51,14 @@ try {
 Сервер хранит файлы в `UPLOAD_DIR` (по умолчанию `./uploads`). Для загрузки передавай файлы в `FormData` под повторяющимся ключом `photos`. Адрес файла имеет вид `/uploads/<имя>`. Для предпросмотра скрытой карточки используй прямой запрос из браузера, например `next/image` с `unoptimized`, чтобы сервер получил cookie сотрудника.
 
 Если файл был недоступен при удалении, запись о нём остаётся в очереди. После восстановления доступа к папке её можно обработать командой `pnpm photos:cleanup`.
+
+## Резервная копия базы
+
+В PowerShell из папки проекта выполни команды для сохранения копии и проверки восстановления. Скрипт восстанавливает копию в новую базу с указанным именем.
+
+```powershell
+.\scripts\database-backup.ps1 -DumpPath .\backups\khvostoteka.dump
+.\scripts\database-backup.ps1 -DumpPath .\backups\khvostoteka.dump -RestoreTo khvostoteka_restore
+```
+
+Фотографии находятся в томе `uploads`. Для переноса на другой компьютер сохрани их отдельно, например командой `docker compose cp app:/app/uploads/. ./backups/uploads`. Для полной копии останови запись в базу и загрузку файлов на время копирования.

@@ -14,18 +14,18 @@ export function getPhotoContentType(fileName: string) {
 }
 
 function uploadDir() {
-  return resolve(process.env.UPLOAD_DIR || "uploads");
+  return resolve(/* turbopackIgnore: true */ process.env.UPLOAD_DIR || "uploads");
 }
 
 function photoPath(fileName: string) {
   if (!getPhotoContentType(fileName)) throw new Error("Недопустимое имя файла фото");
-  return join(uploadDir(), fileName);
+  return join(/* turbopackIgnore: true */ uploadDir(), fileName);
 }
 
 export async function writePhoto(fileName: string, bytes: Uint8Array, written: string[]) {
   const path = photoPath(fileName);
-  await mkdir(uploadDir(), { recursive: true });
-  const handle = await open(path, "wx");
+  await mkdir(/* turbopackIgnore: true */ uploadDir(), { recursive: true });
+  const handle = await open(/* turbopackIgnore: true */ path, "wx");
   written.push(fileName);
   try {
     await handle.writeFile(bytes);
@@ -35,7 +35,7 @@ export async function writePhoto(fileName: string, bytes: Uint8Array, written: s
 }
 
 export function readPhoto(fileName: string) {
-  return readFile(photoPath(fileName));
+  return readFile(/* turbopackIgnore: true */ photoPath(fileName));
 }
 
 export async function removePhoto(fileName: string) {
@@ -44,5 +44,5 @@ export async function removePhoto(fileName: string) {
     || fileName === "." || fileName === ".." || /[. ]$/.test(fileName)) {
     throw new Error("Недопустимое имя файла фото");
   }
-  await rm(join(uploadDir(), fileName), { force: true });
+  await rm(/* turbopackIgnore: true */ join(uploadDir(), fileName), { force: true });
 }
