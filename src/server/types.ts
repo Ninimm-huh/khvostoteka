@@ -67,4 +67,3 @@ export type Shelter = {
   tgUrl: string | null;
   maxUrl: string | null;
 };
-
