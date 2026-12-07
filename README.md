@@ -1,24 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Хвостотека
 
-## Getting Started
+Каталог питомцев приюта и кабинет сотрудников. Для разработки нужны Node.js 24 LTS, pnpm и Docker.
 
-First, run the development server:
+## Локальный запуск
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+Скопируй `.env.example` в `.env`. Укажи пароль PostgreSQL и соответствующий ему `DATABASE_URL`, сгенерируй `BETTER_AUTH_SECRET` по примеру в файле. Для заполнения базы также задай `DEMO_ADMIN_PASSWORD` и `DEMO_STAFF_PASSWORD`.
+
+```powershell
+pnpm install
+docker compose up -d db
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Сайт открывается на [localhost:3000](http://localhost:3000). Команда `pnpm db:seed` добавляет 22 демонстрационные анкеты, фотографии и три заявки, а также аккаунты `admin@example.test` и `staff@example.test`. Существующие записи и пароли сохраняются при повторном запуске. Фото берутся из папки `seed-photos`. [Источники снимков](seed-photos/README.md)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`pnpm test` запускает тесты Vitest. Интеграционный тест применяет миграции к временному PostgreSQL и проверяет повторное наполнение, вход и каталог.
 
 ## Первый администратор
 
@@ -41,18 +39,3 @@ try {
 Сервер хранит файлы в `UPLOAD_DIR` (по умолчанию `./uploads`). Для загрузки передавай файлы в `FormData` под повторяющимся ключом `photos`. Адрес файла имеет вид `/uploads/<имя>`. Для предпросмотра скрытой карточки используй прямой запрос из браузера, например `next/image` с `unoptimized`, чтобы сервер получил cookie сотрудника.
 
 Если файл был недоступен при удалении, запись о нём остаётся в очереди. После восстановления доступа к папке её можно обработать командой `pnpm photos:cleanup`.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
