@@ -5,9 +5,12 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireStaff } from "../auth/guard";
 import { db } from "../db";
-import { animals } from "../db/schema";
+import { animals, photoFileDeletions, photos } from "../db/schema";
+import { purgeQueuedPhotos } from "../photos/cleanup";
 import type { ActionResult } from "../types";
+import { lockShelterAnimal } from "./access";
 import { isValidAnimalId } from "./id";
+import { revalidateAnimal } from "./revalidate";
 import { animalEditSchema, animalInputSchema, animalStatusSchema } from "./schemas";
 import type { AnimalEditInput, AnimalInput } from "./schemas";
 
@@ -84,6 +87,33 @@ export async function setAnimalStatus(id: number, status: string): Promise<Actio
   return saveAnimalChanges(id, staff.shelterId, { status: result.data });
 }
 
+export async function deleteAnimal(id: number): Promise<ActionResult<null>> {
+  const staff = await requireStaff().catch(() => null);
+  if (!staff) return signInRequired;
+  if (!isValidAnimalId(id)) return animalNotFound;
+
+  let fileNames;
+  try {
+    fileNames = await db.transaction(async (tx) => {
+      if (!await lockShelterAnimal(tx, id, staff.shelterId)) return null;
+      const photoFiles = await tx.select({ fileName: photos.fileName }).from(photos)
+        .where(eq(photos.animalId, id));
+      if (photoFiles.length) {
+        await tx.insert(photoFileDeletions).values(photoFiles).onConflictDoNothing();
+      }
+      await tx.delete(animals).where(eq(animals.id, id));
+      return photoFiles.map(({ fileName }) => fileName);
+    });
+  } catch {
+    return { ok: false, errors: { form: "Не удалось удалить питомца" } };
+  }
+  if (!fileNames) return animalNotFound;
+
+  await purgeQueuedPhotos(fileNames).catch(() => console.error("Не удалось прочитать очередь удаления фото"));
+  revalidateAnimal(id);
+  return { ok: true, data: null };
+}
+
 async function saveAnimalChanges(id: number, shelterId: number, changes: AnimalChange): Promise<ActionResult<null>> {
   try {
     const [updated] = await db.update(animals).set(changes)
@@ -94,9 +124,6 @@ async function saveAnimalChanges(id: number, shelterId: number, changes: AnimalC
     return saveFailed;
   }
 
-  revalidatePath("/admin", "layout");
-  revalidatePath("/");
-  revalidatePath("/animals");
-  revalidatePath(`/animals/${id}`);
+  revalidateAnimal(id);
   return { ok: true, data: null };
 }

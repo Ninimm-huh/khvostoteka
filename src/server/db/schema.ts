@@ -121,6 +121,10 @@ export const adoptionRequests = pgTable(
   ],
 );
 
+export const photoFileDeletions = pgTable("photo_file_deletion", {
+  fileName: text().primaryKey(),
+});
+
 export const shelterRelations = relations(shelters, ({ many }) => ({
   animals: many(animals),
 }));
