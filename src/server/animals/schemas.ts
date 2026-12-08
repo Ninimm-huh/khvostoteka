@@ -82,7 +82,9 @@ export const animalInputSchema = animalFieldsSchema.transform(({ age, ...fields 
   ...age,
 }));
 
-export const animalEditSchema = animalFieldsSchema.partial({ age: true }).transform(
+export const animalEditSchema = animalFieldsSchema.partial({ age: true }).extend({
+  status: animalStatusSchema.optional(),
+}).transform(
   ({ age, ...fields }) => ({ ...fields, ...age }),
 );
 

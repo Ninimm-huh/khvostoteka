@@ -32,15 +32,20 @@ function formatUnit(count: number, one: string, few: string, many: string) {
   return `${count} ${form === "one" ? one : form === "few" ? few : many}`;
 }
 
+export function getAgeInMonths(birthDate: string, today = new Date()) {
+  const [birthYear, birthMonth, birthDay] = birthDate.split("-").map(Number);
+  let totalMonths =
+    (today.getFullYear() - birthYear) * 12 + today.getMonth() + 1 - birthMonth;
+  if (today.getDate() < birthDay) totalMonths--;
+  return totalMonths;
+}
+
 export function formatAge(
   birthDate: string,
   birthDateExact: boolean,
   today = new Date(),
 ): string {
-  const [birthYear, birthMonth, birthDay] = birthDate.split("-").map(Number);
-  let totalMonths =
-    (today.getFullYear() - birthYear) * 12 + today.getMonth() + 1 - birthMonth;
-  if (today.getDate() < birthDay) totalMonths--;
+  const totalMonths = getAgeInMonths(birthDate, today);
 
   const years = Math.floor(totalMonths / 12);
   const months = totalMonths % 12;

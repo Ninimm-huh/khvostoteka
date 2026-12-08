@@ -14,6 +14,8 @@ docker compose up --build -d
 
 Если меняешь порт сайта через `APP_PORT`, укажи тот же порт в `BETTER_AUTH_URL`. В контейнере используются параметры `POSTGRES_*` из `.env`.
 
+Для демонстрации открой каталог `/animals`, выбери питомца со статусом «Ищет дом» и отправь заявку с вымышленными контактами. Затем войди через `/admin/login` как `staff@example.test` с паролем `DEMO_STAFF_PASSWORD` из `.env` и открой «Заявки». Для проверки сотрудников и настроек приюта войди как `admin@example.test` с паролем `DEMO_ADMIN_PASSWORD`.
+
 ## Разработка на компьютере
 
 Скопируй `.env.example` в `.env`. Укажи пароль PostgreSQL и соответствующий ему `DATABASE_URL`, сгенерируй `BETTER_AUTH_SECRET` по примеру в файле. Для заполнения базы также задай `DEMO_ADMIN_PASSWORD` и `DEMO_STAFF_PASSWORD`.
