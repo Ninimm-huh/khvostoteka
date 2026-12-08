@@ -4,7 +4,7 @@ import { asset } from "@/lib/presentation";
 import { sexes } from "@/lib/presentation";
 import { StatusBadge } from "./UI";
 
-export default function PetCard({ animal }) {
+export default function PetCard({ animal, heading: Heading = "h2" }) {
   return (
     <Link href={`/animals/${animal.id}`} className="pet-card">
       <div className="pet-card-photo">
@@ -24,7 +24,7 @@ export default function PetCard({ animal }) {
         <StatusBadge status={animal.status} />
       </div>
       <div className="pet-card-body">
-        <h3>{animal.name}</h3>
+        <Heading className="pet-card-name">{animal.name}</Heading>
         <p>
           {sexes[animal.sex]} · {animal.ageLabel}
         </p>

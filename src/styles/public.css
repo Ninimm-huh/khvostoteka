@@ -308,7 +308,7 @@
 .pet-card-body {
   padding: 20px;
 }
-.pet-card-body h3 {
+.pet-card-name {
   font-size: 1.375rem;
 }
 .pet-card-body > p {
@@ -788,6 +788,10 @@
   outline: 3px solid var(--gold);
   outline-offset: 3px;
 }
+.gallery-thumbnails button:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
 .pet-no-photo {
   aspect-ratio: 1.05;
   display: flex;
@@ -1116,7 +1120,7 @@
   .public-shell .pet-card-body {
     padding: 16px;
   }
-  .public-shell .pet-card-body h3 {
+  .public-shell .pet-card-name {
     font-size: 1.25rem;
   }
   .public-shell .pet-detail-grid {
@@ -1256,7 +1260,7 @@
   .public-shell .pet-card-body {
     padding: 20px;
   }
-  .public-shell .pet-card-body h3 {
+  .public-shell .pet-card-name {
     font-size: 1.375rem;
   }
   .public-shell .pet-card-body > p {

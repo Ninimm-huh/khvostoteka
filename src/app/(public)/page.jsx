@@ -56,7 +56,7 @@ export default async function HomePage() {
           </div>
           <div className="pet-grid home-pets">
             {recent.map((animal) => (
-              <PetCard key={animal.id} animal={animal} />
+              <PetCard key={animal.id} animal={animal} heading="h3" />
             ))}
           </div>
           <div className="section-action">

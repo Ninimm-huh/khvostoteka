@@ -4,7 +4,7 @@ import { getAnimals } from "@/server/animals/queries";
 
 export const metadata = { title: "Каталог питомцев" };
 
-export default async function CatalogPage({ searchParams }) {
+export default async function AnimalsCatalogPage({ searchParams }) {
   const { filters, page } = parseFilters(await searchParams);
   const result = await getAnimals(filters, page);
   return <Catalog result={result} filters={{

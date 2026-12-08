@@ -38,7 +38,9 @@ export default function LoginPage() {
     try {
       const response = await authClient.signIn.email({ email: email.trim().toLowerCase(), password });
       if (response.error) {
-        setError("Неверный email или пароль");
+        setError(response.error.status === 429
+          ? "Слишком много попыток входа. Подождите немного и попробуйте снова."
+          : "Неверный email или пароль");
         return;
       }
       // Reload after the session cookie changes to discard prefetched anonymous responses.
